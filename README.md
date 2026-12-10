@@ -1,27 +1,21 @@
-# BookSpine：YOLO 书脊检测 + PaddleOCR
+# 书脊识别（机器学习课程作业）
 
-Windows 机器学习实验：训练书脊检测器、切出书脊，再识别文字。本仓库只保存源码和部署配置。
+用 YOLO 检测并裁切书脊，再用 PaddleOCR 识别书名等文字。训练、推理、OCR、运行脚本与本机原文件一致。安装脚本和依赖清单单独提供。目录中的 `.gitkeep` 只用于保留空文件夹，不是数据或模型。
 
-## 一键部署
+## 环境安装
 
-安装 **64 位 Python 3.13**（包含 `py` 启动器）与支持 CUDA 13 的 NVIDIA 驱动，然后双击 `setup.bat`，或在项目目录运行 `.\setup.bat`。首次安装需联网下载依赖。脚本不训练、不下载训练数据或模型权重；它创建两个独立环境，以免 Torch 与 Paddle 的 CUDA/cuDNN 冲突：
+Windows、64 位 Python 3.13（含 `py` 启动器）、支持 CUDA 13 的 NVIDIA 驱动。双击 `setup.bat`，或在项目根目录运行 `.\setup.bat`。它只安装和检查依赖，不训练、不运行 OCR、不下载模型。YOLO 和 PaddleOCR 分别使用 `.venv` 和 `.venv-ocr`，避免两套 CUDA/cuDNN 相互干扰。
 
-- `.venv`：YOLO + PyTorch 2.11 / CUDA 12.8。
-- `.venv-ocr`：PaddleOCR 3.8 + PaddlePaddle 3.3.1 / CUDA 13.0。
+## 原版运行顺序
 
-## 运行
+原脚本和 `data.yaml` 使用固定项目路径 `D:\Documents\BookSpine_jiqixuexi`。不修改源码时，把仓库放到该位置运行；不要用克隆覆盖现有本机项目。
 
-在仓库目录打开 PowerShell。无须激活虚拟环境。
+1. **训练 YOLO**：把数据集的图片和标签按 `dataset/images`、`dataset/labels` 的 `train`、`val`、`test` 子目录放好，需要 `weights/yolo26n.pt`。运行 `.\.venv\Scripts\python.exe .\train_YOLO.py`。
+2. **YOLO 预测**：已有训练好的权重可跳过训练。将 `best.pt` 放在 `YOLO训练结果/yolo26n_书脊识别训练结果/weights/`，测试图片放在 `dataset/images/test`，运行 `.\.venv\Scripts\python.exe .\run_YOLO.py`。裁图写到预测目录内的 `crops/spine`。
+3. **PaddleOCR 识别**：将检测、识别和方向模型分别放到 `PP-OCRv6-medium/det`、`rec`、`ori`，运行 `.\run_paddle.ps1`。文字结果写到 `OCR_output/results.txt`。
 
-```powershell
-# 训练：先按 data.yaml 的目录放好图片和同名 YOLO 标签
-.\.venv\Scripts\python.exe .\train_YOLO.py
-# 有自己的 best.pt 时，可跳过训练并指定权重和输入目录
-.\.venv\Scripts\python.exe .\run_YOLO.py --weights .\weights\best.pt --source .\dataset\images\test
-# 识别 YOLO 切出的书脊，结果写入 OCR_output/results.txt
-.\.venv-ocr\Scripts\python.exe .\run_Paddle.py
-```
+## 运行注意事项
 
-YOLO 的 `--output` 可指定新的预测文件夹；对应地把该目录下的 `crops\spine` 传给 OCR 的 `--source`，可避免读到上一批裁图。OCR 默认使用 `PP-OCRv6-medium\det`、`rec` 和 `ori` 中的本地模型；对应目录不存在时由 PaddleOCR 尝试下载。训练优先使用 `weights\yolo26n.pt`，未提供时由 Ultralytics 尝试下载预训练权重。`run_all.ps1` 会从训练开始，已有权重时建议只运行推理步骤。
-
-数据集、原始照片、权重、预测结果和虚拟环境均不纳入 Git。克隆仓库不会得到训练好的 `best.pt`。
+- 本仓库不上传数据集、权重、运行结果、虚拟环境或工具缓存。只克隆仓库、安装依赖，还不能直接得到识别结果。
+- 原脚本使用 GPU。非 NVIDIA 设备或驱动不兼容时，不能按当前配置直接运行。
+- `run_all.ps1` 会从训练开始，不适合只复查预测结果。YOLO 会复用现有预测目录，可能混入上一批裁图；有需要时先把旧裁图移走。OCR 会覆盖已有的 `results.txt`，需要保留时先备份。

@@ -25,4 +25,6 @@ Invoke-Step $ocr @('-m','pip','install',$wheel,'-r','requirements-ocr.txt','--in
 Invoke-Step $yolo @('-m','pip','check')
 Invoke-Step $ocr @('-m','pip','check')
 Invoke-Step $yolo @('-c','import torch, ultralytics; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))')
-Invoke-Step $ocr @('.\run_Paddle.py','--check')
+$nvidia = Join-Path $PSScriptRoot '.venv-ocr\Lib\site-packages\nvidia'
+$env:Path = "$(Join-Path $nvidia 'cu13\bin\x86_64');$(Join-Path $nvidia 'cudnn\bin');$env:Path"
+Invoke-Step $ocr @('-c','import paddle, paddleocr; paddle.set_device(''gpu:0''); assert paddle.ones([2]).numpy().tolist() == [1.0, 1.0]; print(''Paddle GPU ready.'')')

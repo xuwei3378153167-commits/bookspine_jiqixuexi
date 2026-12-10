@@ -1,5 +1,7 @@
+path: "D:/Documents/BookSpine_jiqixuexi"
 train: dataset/images/train
 val: dataset/images/val
 test: dataset/images/test
+
 names:
   0: spine
