@@ -4,7 +4,8 @@
 
 ## 环境安装
 
-Windows、64 位 Python 3.13（含 `py` 启动器）、支持 CUDA 13 的 NVIDIA 驱动。双击 `setup.bat`，或在项目根目录运行 `.\setup.bat`。它只安装和检查依赖，不训练、不运行 OCR、不下载模型。YOLO 和 PaddleOCR 分别使用 `.venv` 和 `.venv-ocr`，避免两套 CUDA/cuDNN 相互干扰。
+Windows、64 位 Python 3.13（含 `py` 启动器）、支持 CUDA 13 的 NVIDIA 驱动。双击 `setup.bat`，或在项目根目录运行 `.\setup.bat`。它只安装和检查依赖，不训练、不运行 OCR、不下载模型。
+运行 `run_all.ps1` 脚本时发现用同一个虚拟环境会报错。所以 YOLO 和 PaddleOCR 分别使用 `.venv` 和 `.venv-ocr`，避免两套 CUDA/cuDNN 相互干扰。应该有更好的办法解决但是机你实在是太美。
 
 ## 原版运行顺序
 
@@ -19,3 +20,4 @@ Windows、64 位 Python 3.13（含 `py` 启动器）、支持 CUDA 13 的 NVIDIA
 - 本仓库不上传数据集、权重、运行结果、虚拟环境或工具缓存。只克隆仓库、安装依赖，还不能直接得到识别结果。
 - 原脚本使用 GPU。非 NVIDIA 设备或驱动不兼容时，不能按当前配置直接运行。
 - `run_all.ps1` 会从训练开始，不适合只复查预测结果。YOLO 会复用现有预测目录，可能混入上一批裁图；有需要时先把旧裁图移走。OCR 会覆盖已有的 `results.txt`，需要保留时先备份。
+- `data.yaml`, `.py` 不是AI写的，变量赋值的地址是我本机文件的地址，运行需要改成实际的地址。
