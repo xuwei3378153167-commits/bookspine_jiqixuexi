@@ -2,6 +2,13 @@
 
 用 YOLO 检测并裁切书脊，再用 PaddleOCR 识别书名等文字。训练、推理、OCR、运行脚本与本机原文件一致。安装脚本和依赖清单单独提供。目录中的 `.gitkeep` 只用于保留空文件夹，不是数据或模型。
 
+## 数据集来源
+
+- **YOLO 书脊检测数据集**：[wenrenchuyu/book-spine-dataset](https://github.com/wenrenchuyu/book-spine-dataset)。原始数据包含 442 张图片及 LabelMe 标注；本项目使用的数据位于 `dataset/`，原始文件位于 `dataset/raw/book-spine-dataset-main/`。
+- **OCR 对比数据集**：[BookSpineDataset 的 SpineText-40](https://github.com/wyn2282145606-crypto/BookSpineDataset)，完整数据集通过该仓库的 [Releases](https://github.com/wyn2282145606-crypto/BookSpineDataset/releases) 下载。本地 `dataset_OCR/` 含 40 张图片及文字标注，其数量、文件名和标注用途与 SpineText-40 相符；具体下载记录未保存在项目中，此对应关系根据现有文件核对。上游注明供学术研究使用，商业用途需取得许可。
+
+数据集文件未随本仓库上传，请从上述来源获取并参照各自的使用许可。
+
 ## 环境安装
 
 Windows、64 位 Python 3.13（含 `py` 启动器）、支持 CUDA 13 的 NVIDIA 驱动。双击 `setup.bat`，或在项目根目录运行 `.\setup.bat`。它只安装和检查依赖，不训练、不运行 OCR、不下载模型。
@@ -25,4 +32,4 @@ Windows、64 位 Python 3.13（含 `py` 启动器）、支持 CUDA 13 的 NVIDIA
 
 ## OCR 对比
 
-`compare_OCR.py` 对比原图和 YOLO 裁剪后的 OCR 字符错误率（CER），默认将报告写入 `OCR_output/ocr_comparison.csv`。它需要 `dataset_OCR/images`、标注文件 `dataset_OCR/instance_text_annotations.json.json`、YOLO 权重及 PaddleOCR 模型；可用 `--limit N` 限制评估图片数量，或用 `--output` 指定报告路径。`run_Paddle.py` 运行时会提示输入图片目录、预测结果目录和输出文件名。
+`compare_OCR.py` 对比原图和 YOLO 裁剪后的 OCR 字符错误率（CER），默认将报告写入 `OCR_output/ocr_comparison.csv`。它需要 `dataset_OCR/images`、标注文件 `dataset_OCR/instance_text_annotations.json.json`、YOLO 权重及 PaddleOCR 模型；可用 `--limit N` 限制评估图片数量，或用 `--output` 指定报告路径。`run_Paddle.py` 运行时会提示输入图片目录、预测结果目录和输出文件名；通过 `run_paddle.ps1` 启动时，OCR 成功后会自动运行该对比。

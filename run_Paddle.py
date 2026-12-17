@@ -78,6 +78,6 @@ if __name__ == "__main__":
         for result in results:
             print("图片地址:" + result["input_path"] + "\t")
             for text in result["rec_texts"]:
-                file.write(text + "\n")
+                file.write(text + " ")
                 print(text + " ")
             file.write("\n")
